@@ -1,0 +1,17 @@
+{
+  "layout": "ranking",
+  "background": "assets/backgrounds/p1036.jpg",
+  "tag": "Scariest runs",
+  "title": "Don't look down",
+  "subtitle": "Three of the steepest marked runs in the Alps. Brave enough?",
+  "col_left": "Run",
+  "col_right": "Gradient",
+  "rows": [
+    { "name": "Streif · Kitzbühel", "stat": "85", "unit": "%" },
+    { "name": "Harakiri · Mayrhofen", "stat": "78", "unit": "%" },
+    { "name": "Swiss Wall · Avoriaz", "stat": "76", "unit": "%" }
+  ],
+  "footer_left": "The french skier",
+  "footer_right": "",
+  "caption": "😳 Some pistes are basically cliffs with a trail sign.\n\nThree of the steepest marked runs in the Alps:\n\n🥇 Streif, Kitzbühel 🇦🇹 — 85% max gradient\n🥈 Harakiri, Mayrhofen 🇦🇹 — 78%\n🥉 Swiss Wall (Chavanette), Avoriaz 🇫🇷🇨🇭 — 76%\n\nWould you drop in, or download the lift? 👇\n\n👉 Follow for a daily ski report.\n\n#skiing #steepskiing #harakiri #kitzbuhel #swisswall #wintersports #skitok #powder"
+}

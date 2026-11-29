@@ -13,6 +13,7 @@ __pycache__/
 # Generated output / logs / debug
 out/
 logs/
+queue/state.json
 samples/*.png
 samples/*.html
 samples/_*.png

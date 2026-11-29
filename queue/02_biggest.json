@@ -1,0 +1,19 @@
+{
+  "layout": "ranking",
+  "background": "assets/backgrounds/p1036.jpg",
+  "tag": "Biggest areas",
+  "title": "Get lost on purpose",
+  "subtitle": "The biggest linked ski areas in the Alps, by kilometres of piste.",
+  "col_left": "Ski area",
+  "col_right": "Pistes",
+  "rows": [
+    { "name": "Les 3 Vallées", "stat": "600", "unit": "km" },
+    { "name": "Portes du Soleil", "stat": "600", "unit": "km" },
+    { "name": "Paradiski", "stat": "425", "unit": "km" },
+    { "name": "4 Vallées", "stat": "410", "unit": "km" },
+    { "name": "Espace Killy", "stat": "300", "unit": "km" }
+  ],
+  "footer_left": "The french skier",
+  "footer_right": "",
+  "caption": "🎿 Some ski areas are so big you could ski all week and never repeat a run.\n\nThe Alps' biggest linked areas:\n\n🥇 Les 3 Vallées 🇫🇷 — 600 km\n🥈 Portes du Soleil 🇫🇷🇨🇭 — 600 km\n🥉 Paradiski 🇫🇷 — 425 km\n4️⃣ 4 Vallées · Verbier 🇨🇭 — 410 km\n5️⃣ Espace Killy · Val d'Isère–Tignes 🇫🇷 — 300 km\n\nWhich one would you get lost in? 👇\n\n👉 Follow for a daily ski report.\n\n#skiing #alps #les3vallees #verbier #skiseason #wintersports #snowreport #offpiste"
+}
