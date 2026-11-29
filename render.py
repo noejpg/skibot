@@ -173,9 +173,9 @@ def find_chromium():
 
 def _have_pil():
     try:
-        import PIL  # noqa: F401
+        from PIL import Image  # noqa: F401
         return True
-    except ImportError:
+    except Exception:  # noqa: BLE001
         return False
 
 
