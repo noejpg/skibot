@@ -1,0 +1,76 @@
+{
+  "_note": "Weekly rotation keyed on weekday from date +%w (0=Sunday .. 6=Saturday). The 'actu override' in playbook.md always wins when there is real news. title_hook is inspiration — vary it so posts don't feel repetitive.",
+  "weekly": {
+    "0": "snow_report",
+    "1": "highest",
+    "2": "hardest",
+    "3": "biggest",
+    "4": "priciest",
+    "5": "snow_report",
+    "6": "longest"
+  },
+  "formats": {
+    "snow_report": {
+      "tag": "Snow report",
+      "title_hook": "IT'S DUMPING RIGHT NOW",
+      "col_right": "New snow",
+      "unit": "cm",
+      "needs_live": true,
+      "desc": "Biggest 24–72h snowfall across the Alps right now."
+    },
+    "openings": {
+      "tag": "Just opened",
+      "title_hook": "THE SNOW IS ALREADY HERE!",
+      "col_right": "Top lift",
+      "unit": "m",
+      "needs_live": true,
+      "desc": "Resorts that just opened, ranked by top lift-served altitude."
+    },
+    "highest": {
+      "tag": "Highest resorts",
+      "title_hook": "SKI THE SKY",
+      "col_right": "Top lift",
+      "unit": "m",
+      "source": "resorts",
+      "rank_by": "top_m",
+      "desc": "Highest lift-served resorts — the snow-sure bets."
+    },
+    "biggest": {
+      "tag": "Biggest areas",
+      "title_hook": "GET LOST ON PURPOSE",
+      "col_right": "Pistes",
+      "unit": "km",
+      "source": "resorts",
+      "rank_by": "piste_km",
+      "desc": "Biggest linked ski areas by km of marked pistes."
+    },
+    "hardest": {
+      "tag": "Scariest runs",
+      "title_hook": "DON'T LOOK DOWN",
+      "col_right": "Gradient",
+      "unit": "%",
+      "source": "runs",
+      "rank_by": "gradient_pct",
+      "desc": "The steepest / scariest marked runs."
+    },
+    "priciest": {
+      "tag": "Priciest passes",
+      "title_hook": "BRING YOUR WALLET",
+      "col_right": "Day pass",
+      "unit": "",
+      "source": "resorts",
+      "rank_by": "day_pass_eur",
+      "needs_live": true,
+      "desc": "Most expensive day lift passes — verify current prices before posting."
+    },
+    "longest": {
+      "tag": "Longest runs",
+      "title_hook": "ONE RUN, FOREVER",
+      "col_right": "Length",
+      "unit": "km",
+      "source": "runs",
+      "rank_by": "length_km",
+      "desc": "Longest ski runs in the world."
+    }
+  }
+}

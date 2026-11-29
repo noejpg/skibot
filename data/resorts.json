@@ -1,0 +1,29 @@
+{
+  "_note": "Seed dataset of mostly-stable facts. top_m = top lift-served altitude (m); piste_km = marked pistes in the linked area; day_pass_eur = approximate adult walk-up day pass (VOLATILE — verify before publishing a price post). Expand this list over time.",
+  "resorts": [
+    { "name": "Val Thorens", "country": "France", "area": "Les 3 Vallées", "top_m": 3230, "piste_km": 600, "day_pass_eur": 68 },
+    { "name": "Les 2 Alpes", "country": "France", "top_m": 3600, "piste_km": 200, "day_pass_eur": 62 },
+    { "name": "Val d'Isère", "country": "France", "area": "Espace Killy", "top_m": 3456, "piste_km": 300, "day_pass_eur": 69 },
+    { "name": "Tignes", "country": "France", "area": "Espace Killy", "top_m": 3456, "piste_km": 300, "day_pass_eur": 69 },
+    { "name": "Chamonix", "country": "France", "top_m": 3275, "piste_km": 170, "day_pass_eur": 71 },
+    { "name": "Alpe d'Huez", "country": "France", "top_m": 3330, "piste_km": 250, "day_pass_eur": 64 },
+    { "name": "Avoriaz", "country": "France", "area": "Portes du Soleil", "top_m": 2466, "piste_km": 600, "day_pass_eur": 57 },
+    { "name": "Zermatt", "country": "Switzerland", "top_m": 3899, "piste_km": 360, "day_pass_eur": 92 },
+    { "name": "Verbier", "country": "Switzerland", "area": "4 Vallées", "top_m": 3330, "piste_km": 410, "day_pass_eur": 75 },
+    { "name": "St. Moritz", "country": "Switzerland", "top_m": 3303, "piste_km": 350, "day_pass_eur": 82 },
+    { "name": "Saas-Fee", "country": "Switzerland", "top_m": 3600, "piste_km": 100, "day_pass_eur": 72 },
+    { "name": "St. Anton", "country": "Austria", "area": "Arlberg", "top_m": 2811, "piste_km": 305, "day_pass_eur": 71 },
+    { "name": "Ischgl", "country": "Austria", "top_m": 2872, "piste_km": 239, "day_pass_eur": 62 },
+    { "name": "Sölden", "country": "Austria", "top_m": 3340, "piste_km": 144, "day_pass_eur": 66 },
+    { "name": "Cortina d'Ampezzo", "country": "Italy", "area": "Dolomiti", "top_m": 3243, "piste_km": 120, "day_pass_eur": 68 },
+    { "name": "Breuil-Cervinia", "country": "Italy", "top_m": 3883, "piste_km": 200, "day_pass_eur": 60 }
+  ],
+  "runs": [
+    { "name": "Harakiri", "resort": "Mayrhofen", "country": "Austria", "gradient_pct": 78, "type": "steepest groomed piste" },
+    { "name": "Streif", "resort": "Kitzbühel", "country": "Austria", "gradient_pct": 85, "type": "downhill race piste" },
+    { "name": "La Chavanette (Swiss Wall)", "resort": "Portes du Soleil", "country": "France / Switzerland", "gradient_pct": 76, "type": "mogul wall" },
+    { "name": "Sarenne", "resort": "Alpe d'Huez", "country": "France", "length_km": 16, "type": "longest black run" },
+    { "name": "Vallée Blanche", "resort": "Chamonix", "country": "France", "length_km": 20, "type": "off-piste classic" },
+    { "name": "La Grave", "resort": "La Grave", "country": "France", "length_km": 7, "type": "ungroomed big-mountain" }
+  ]
+}
