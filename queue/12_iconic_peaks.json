@@ -1,0 +1,18 @@
+{
+  "layout": "ranking",
+  "background": "assets/backgrounds/p1036.jpg",
+  "tag": "Iconic peaks",
+  "title": "Ski under a legend",
+  "subtitle": "Ski in the shadow of the Alps' most iconic summits.",
+  "col_left": "Peak",
+  "col_right": "Summit",
+  "rows": [
+    { "name": "Mont Blanc · Chamonix", "stat": "4808", "unit": "m" },
+    { "name": "Matterhorn · Zermatt", "stat": "4478", "unit": "m" },
+    { "name": "Eiger · Grindelwald", "stat": "3967", "unit": "m" },
+    { "name": "Marmolada · Dolomites", "stat": "3343", "unit": "m" }
+  ],
+  "footer_left": "The french skier",
+  "footer_right": "",
+  "caption": "🏔️ Some mountains you ski. Others you ski *under*, jaw on the floor.\n\nThe Alps' most iconic peaks — and the resorts beneath them:\n\n🥇 Mont Blanc — 4,808 m · Chamonix 🇫🇷\n🥈 Matterhorn — 4,478 m · Zermatt 🇨🇭\n🥉 Eiger — 3,967 m · Grindelwald 🇨🇭\n4️⃣ Marmolada — 3,343 m · Dolomites 🇮🇹\n\nWhich legend would you want looming over your runs? 👇\n\n👉 Follow for a daily ski report.\n\n#skiing #montblanc #matterhorn #eiger #dolomites #alps #bucketlist #skiseason"
+}

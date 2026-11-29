@@ -1,0 +1,19 @@
+{
+  "layout": "ranking",
+  "background": "assets/backgrounds/p1036.jpg",
+  "tag": "Best value",
+  "title": "Powder on a budget",
+  "subtitle": "Big-mountain skiing that won't empty your wallet (approx.).",
+  "col_left": "Resort",
+  "col_right": "Day pass",
+  "rows": [
+    { "name": "Avoriaz", "stat": "57", "unit": "€" },
+    { "name": "Cervinia", "stat": "60", "unit": "€" },
+    { "name": "Les 2 Alpes", "stat": "62", "unit": "€" },
+    { "name": "Ischgl", "stat": "62", "unit": "€" },
+    { "name": "Alpe d'Huez", "stat": "64", "unit": "€" }
+  ],
+  "footer_left": "The french skier",
+  "footer_right": "",
+  "caption": "🤑 You don't need a trust fund to ski a giant mountain.\n\nBest-value day passes at big resorts (approx.):\n\n🥇 Avoriaz · Portes du Soleil 🇫🇷 — ~€57\n🥈 Cervinia 🇮🇹 — ~€60\n🥉 Les 2 Alpes 🇫🇷 — ~€62\n4️⃣ Ischgl 🇦🇹 — ~€62\n5️⃣ Alpe d'Huez 🇫🇷 — ~€64\n\nHuge areas, friendly prices. Which would you book? 👇\n\n👉 Follow for a daily ski report.\n\n#skiing #budget #avoriaz #cervinia #alps #skiseason #snowreport #wintersports"
+}

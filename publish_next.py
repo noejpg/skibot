@@ -71,6 +71,14 @@ def main():
     data = json.loads(item.read_text(encoding="utf-8"))
     caption = (data.pop("caption", "") or "").strip()
     data["date_label"] = date.today().strftime("%a %d %b")
+
+    active = ROOT / "assets" / "backgrounds" / "active.txt"
+    if active.exists():
+        names = [n.strip() for n in active.read_text(encoding="utf-8").splitlines()
+                 if n.strip() and not n.startswith("#")]
+        if names:
+            data["background"] = f"assets/backgrounds/{names[counter % len(names)]}"
+
     if not caption or not data.get("rows"):
         print(f"[publish] queue item {item.name} incomplete — skipping.",
               file=sys.stderr)

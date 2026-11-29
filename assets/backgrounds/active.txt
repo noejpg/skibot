@@ -1,0 +1,4 @@
+# Backgrounds the bot rotates through, one filename per line (in assets/backgrounds/).
+# Add your own snowy ski photos here (drop the .jpg next to this file, add its name below).
+# Only list clean, reusable images (your own, or Unsplash/Pexels license — no attribution hassle).
+p1036.jpg
