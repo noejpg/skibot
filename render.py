@@ -171,11 +171,21 @@ def find_chromium():
     return None
 
 
+def _have_pil():
+    try:
+        import PIL  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 def render_chromium(binary, html_path, out_path):
     url = Path(html_path).resolve().as_uri()
+    pil = _have_pil()
+    win_h = H + 140 if pil else H
     args = [
         "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-        "--force-device-scale-factor=1", f"--window-size={W},{H + 140}",
+        "--force-device-scale-factor=1", f"--window-size={W},{win_h}",
         "--virtual-time-budget=6000", "--run-all-compositor-stages-before-draw",
         f"--screenshot={out_path}", url,
     ]
@@ -194,7 +204,8 @@ def render_chromium(binary, html_path, out_path):
             last = str(e)
             continue
         if os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
-            _crop_to_size(out_path)
+            if pil:
+                _crop_to_size(out_path)
             return True, mode, last
     return False, None, last
 
