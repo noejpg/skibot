@@ -10,9 +10,9 @@ PAUSED
 __pycache__/
 *.pyc
 
-# Generated render output / debug
+# Generated output / logs / debug
+out/
+logs/
 samples/*.png
 samples/*.html
 samples/_*.png
-out.png
-out.html
