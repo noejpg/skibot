@@ -18,3 +18,4 @@ queue/state.json
 # Prepared background clips (re-create with fetch_videos.py)
 assets/videos/
 queue_text/state.json
+ready/

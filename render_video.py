@@ -39,7 +39,10 @@ h1{margin:0 0 1.1em;font-weight:800;font-size:1.32em;line-height:1.22;letter-spa
 <script>
 const b=document.getElementById('box');let s=50;b.style.fontSize=s+'px';
 const fits=()=>b.scrollHeight<=1380&&[...b.querySelectorAll('.l,h1')].every(e=>e.scrollWidth<=980);
-while(!fits()&&s>22){s-=1;b.style.fontSize=s+'px';}
+while(!fits()&&s>40){s-=1;b.style.fontSize=s+'px';}
+if(!fits()){ /* a long line is the limit: let lines wrap instead of shrinking everything */
+ document.querySelectorAll('.l').forEach(e=>e.style.whiteSpace='normal');
+ s=50;b.style.fontSize=s+'px';while(!fits()&&s>22){s-=1;b.style.fontSize=s+'px';}}
 </script></body></html>"""
 
 
