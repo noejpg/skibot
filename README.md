@@ -1,52 +1,46 @@
-# skibot — daily ski post bot for *The french skier*
+# skibot — daily ski posts for *The french skier*
 
-Generates one English, high-value ski post per day (a hook headline + a clean data
-table over a mountain photo) and publishes it to the Facebook Page **The french skier**
-(Graph API). Runs the whole pipeline with the Python standard library + a headless
-browser.
+Runs on the Raspberry Pi, no AI call and no paid API at runtime: content is
+pre-written in two queues, cron renders and publishes it with the Facebook
+Graph API (non-expiring Page token in `.env`).
 
-## Pipeline
-`pick topic → gather/verify data → compose (hook + concise data + caption) → render PNG → post`
+| When (cron) | Command | Queue | What |
+|---|---|---|---|
+| 08:00 | `run_daily.sh video` | `queue/*.json` | Reel: chill winter footage + raw white text list |
+| 19:00 | `run_daily.sh text` | `queue_text/*.json` | Text-only post, hook on the first line |
 
-- `render.py` — data JSON + `brand.json` → 1080×1350 PNG (system Chromium, or Playwright in the cloud). Fonts + photo are embedded so the render is identical everywhere.
-- `post_facebook.py` — posts an image + caption to the Page via the Graph API (stdlib only, kill switch built in).
-- `playbook.md` — the daily "brain" (rules the generator follows).
-- `content/topics.json` — weekly topic rotation + an "actu override".
-- `data/resorts.json` — seed dataset of stable facts.
-- `brand.json` — colours + handle. `fonts/` — Anton + Oswald. `assets/backgrounds/` — mountain photos.
+## Files
+
+- `publish_next.py` — picks the next item of a queue, renders, posts, advances the counter (`state.json`).
+- `render_video.py` — text overlay (headless Chromium, transparent PNG) over a clip (ffmpeg) → 15 s 1080×1920 mp4.
+- `post_facebook.py` — Reels upload (fallback `/videos`) and text posts.
+- `fetch_videos.py` — downloads and prepares background clips (Mixkit free licence) into `assets/videos/` (git-ignored).
+- `fonts/Montserrat.ttf` — overlay font. Flags need `fonts-noto-color-emoji` (apt).
+
+Queue items cycle in filename order. Add `"expires": "YYYY-MM-DD"` to a topical item
+and it's skipped after that date.
 
 ## Setup
-```bash
-cp config.example.env .env     # then fill FB_PAGE_ID + FB_PAGE_TOKEN
-chmod 600 .env
-```
-`.env` holds a **non-expiring Page token** and is never committed.
 
-## Generate + post manually
 ```bash
-python3 render.py --data samples/sample_openings.json --out out.png
-python3 post_facebook.py --image out.png --caption-file samples/sample_openings_caption.txt
-# add --dry-run to preview without publishing
+cp config.example.env .env   # fill FB_PAGE_TOKEN
+sudo apt install ffmpeg chromium fonts-noto-color-emoji
+python3 fetch_videos.py
+```
+
+## Test / run manually
+
+```bash
+python3 publish_next.py --kind video --dry-run   # render only (out/today.mp4)
+python3 publish_next.py --kind video --draft     # upload unpublished
+python3 publish_next.py --kind text              # publish now
 ```
 
 ## Stop / restart
-- **Pause now (no posting):** `touch PAUSED`   •   **Resume:** `rm PAUSED`
-  (equivalently `SKIBOT_PAUSED=1` in `.env`). Rendering still works while paused.
-- The daily schedule is paused/resumed by disabling/enabling the scheduled job.
 
-## Status
-- First post published 2026-11-29. Daily automation: in setup.
+```bash
+touch PAUSED   # stop both streams
+rm PAUSED      # restart
+```
 
-## v2 — video + text (current)
-
-Two posts a day, both from pre-written queues, no AI call at runtime:
-
-| When (cron) | Stream | Queue | What |
-|---|---|---|---|
-| 08:00 | `run_daily.sh video` | `queue/*.json` | Reel: chill winter footage + raw white text list (`render_video.py`) |
-| 19:00 | `run_daily.sh text` | `queue_text/*.json` | Text-only post with a hook first line |
-
-- Background clips: `python3 fetch_videos.py` (Mixkit free licence) → `assets/videos/` (git-ignored).
-- Topical items can carry `"expires": "YYYY-MM-DD"`; they're skipped after that date.
-- Test without publishing: `python3 publish_next.py --kind video --draft` (uploads unpublished).
-- Pause: `touch PAUSED` · Resume: `rm PAUSED`.
+Logs: `logs/publish-<date>-<kind>.log`.

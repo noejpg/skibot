@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Publish a skibot post (image + caption) to a Facebook Page via the Graph API.
+"""Publish a skibot post to a Facebook Page via the Graph API (stdlib only).
 
-Standard library only (no third-party deps). Credentials come from the
-environment or a local .env file (never commit .env):
-  FB_PAGE_ID, FB_PAGE_TOKEN, FB_API_VERSION (default v21.0)
-
-Kill switch: publishing is refused if a file named PAUSED exists in the repo
-root, or if SKIBOT_PAUSED is set to 1/true/yes. Rendering is unaffected, so you
-can keep generating previews while posting is paused.
+  --video FILE  -> Reel (Reels API), falls back to a normal page video
+  --text        -> text-only feed post
+Credentials from .env: FB_PAGE_ID, FB_PAGE_TOKEN, FB_API_VERSION.
+Kill switch: a PAUSED file or SKIBOT_PAUSED=1 refuses to publish.
 
 Usage:
-  python post_facebook.py --image samples/sample_openings.png \
-      --caption-file samples/sample_openings_caption.txt
-  python post_facebook.py --image out.png --caption "Hello" --dry-run
+  python post_facebook.py --video out/today.mp4 --caption-file cap.txt [--draft|--dry-run]
+  python post_facebook.py --text --caption "Hello"
 """
 import argparse
 import mimetypes
@@ -45,7 +41,7 @@ def is_paused():
     return None
 
 
-def encode_multipart(fields, image_path):  # also used for video files
+def encode_multipart(fields, file_path):
     boundary = "----skibot" + uuid.uuid4().hex
     nl = b"\r\n"
     buf = bytearray()
@@ -53,13 +49,13 @@ def encode_multipart(fields, image_path):  # also used for video files
         buf += b"--" + boundary.encode() + nl
         buf += f'Content-Disposition: form-data; name="{name}"'.encode() + nl + nl
         buf += str(value).encode("utf-8") + nl
-    fname = Path(image_path).name
+    fname = Path(file_path).name
     ctype = mimetypes.guess_type(fname)[0] or "application/octet-stream"
     buf += b"--" + boundary.encode() + nl
     buf += (f'Content-Disposition: form-data; name="source"; '
             f'filename="{fname}"').encode() + nl
     buf += f"Content-Type: {ctype}".encode() + nl + nl
-    buf += Path(image_path).read_bytes() + nl
+    buf += Path(file_path).read_bytes() + nl
     buf += b"--" + boundary.encode() + b"--" + nl
     return bytes(buf), boundary
 
@@ -103,7 +99,6 @@ def main():
     load_dotenv(ROOT / ".env")
     ap = argparse.ArgumentParser()
     kind = ap.add_mutually_exclusive_group(required=True)
-    kind.add_argument("--image", help="photo post")
     kind.add_argument("--video", help="video post (published as a Reel)")
     kind.add_argument("--text", action="store_true", help="text-only post")
     ap.add_argument("--caption")
@@ -124,7 +119,7 @@ def main():
     if not caption:
         print("[post] empty caption/message, refusing to publish", file=sys.stderr)
         return 2
-    media = a.image or a.video
+    media = a.video
     if media and (not Path(media).exists() or Path(media).stat().st_size < 20000):
         print(f"[post] media missing or too small: {media}", file=sys.stderr)
         return 2
@@ -134,7 +129,7 @@ def main():
         print(f"[post] PAUSED ({paused}) — not publishing.")
         return 3
 
-    what = "image" if a.image else "video" if a.video else "text"
+    what = "video" if a.video else "text"
     if a.dry_run:
         print(f"[post] DRY-RUN -> page {a.page_id}, {what} {media or ''}, "
               f"{len(caption)} chars")
@@ -153,7 +148,7 @@ def main():
             out = graph(f"{base}/{a.page_id}/feed", {
                 "message": caption, "access_token": a.token,
                 "published": "false" if a.draft else "true"})
-        elif a.video:
+        else:
             try:
                 out = post_reel(base, a.page_id, a.token, a.video, caption, a.draft)
             except (HTTPError, RuntimeError, KeyError) as e:
@@ -161,12 +156,6 @@ def main():
                 print(f"[post] reel failed ({msg}); falling back to /videos",
                       file=sys.stderr)
                 out = post_video(base, a.page_id, a.token, a.video, caption, a.draft)
-        else:
-            body, boundary = encode_multipart(
-                {"message": caption, "access_token": a.token,
-                 "published": "false" if a.draft else "true"}, a.image)
-            out = graph(f"{base}/{a.page_id}/photos", data=body, headers={
-                "Content-Type": f"multipart/form-data; boundary={boundary}"})
         print(f"[post] OK ({what}{', draft' if a.draft else ''}) -> {out}")
         return 0
     except HTTPError as e:

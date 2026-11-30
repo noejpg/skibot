@@ -1,8 +1,0 @@
-# The Pi runs the whole pipeline with only the standard library + system
-# Chromium + system Pillow — no install needed there.
-#
-# These are for the cloud routine environment (fresh sandbox each run):
-playwright>=1.40      # headless Chromium for render.py (fallback backend)
-Pillow>=10.0          # exact 1080x1350 crop in render.py
-#
-# post_facebook.py uses only the Python standard library.
