@@ -45,7 +45,7 @@ def is_paused():
     return None
 
 
-def encode_multipart(fields, image_path):
+def encode_multipart(fields, image_path):  # also used for video files
     boundary = "----skibot" + uuid.uuid4().hex
     nl = b"\r\n"
     buf = bytearray()
@@ -64,10 +64,48 @@ def encode_multipart(fields, image_path):
     return bytes(buf), boundary
 
 
+def graph(url, fields=None, data=None, headers=None, timeout=60):
+    """POST to the Graph API; returns parsed JSON or raises HTTPError."""
+    import json
+    from urllib.parse import urlencode
+    body = data if data is not None else urlencode(fields or {}).encode()
+    req = Request(url, data=body, method="POST", headers=headers or {})
+    with urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace"))
+
+
+def post_reel(base, page_id, token, video, caption, draft):
+    """Facebook Reels: start -> binary upload to rupload -> finish."""
+    start = graph(f"{base}/{page_id}/video_reels",
+                  {"upload_phase": "start", "access_token": token})
+    vid = start["video_id"]
+    blob = Path(video).read_bytes()
+    up = graph(start["upload_url"], data=blob, timeout=300, headers={
+        "Authorization": f"OAuth {token}", "offset": "0",
+        "file_size": str(len(blob)), "Content-Type": "application/octet-stream"})
+    if not up.get("success"):
+        raise RuntimeError(f"reel upload failed: {up}")
+    fin = graph(f"{base}/{page_id}/video_reels", {
+        "upload_phase": "finish", "video_id": vid, "access_token": token,
+        "video_state": "DRAFT" if draft else "PUBLISHED", "description": caption})
+    return {"reel_video_id": vid, **fin}
+
+
+def post_video(base, page_id, token, video, caption, draft):
+    body, boundary = encode_multipart(
+        {"description": caption, "access_token": token,
+         "published": "false" if draft else "true"}, video)
+    return graph(f"{base}/{page_id}/videos", data=body, timeout=300, headers={
+        "Content-Type": f"multipart/form-data; boundary={boundary}"})
+
+
 def main():
     load_dotenv(ROOT / ".env")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--image", required=True)
+    kind = ap.add_mutually_exclusive_group(required=True)
+    kind.add_argument("--image", help="photo post")
+    kind.add_argument("--video", help="video post (published as a Reel)")
+    kind.add_argument("--text", action="store_true", help="text-only post")
     ap.add_argument("--caption")
     ap.add_argument("--caption-file")
     ap.add_argument("--page-id", default=os.environ.get("FB_PAGE_ID"))
@@ -75,29 +113,31 @@ def main():
     ap.add_argument("--api-version",
                     default=os.environ.get("FB_API_VERSION", "v21.0"))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--draft", action="store_true",
+                    help="upload but do not publish (test the pipeline)")
     a = ap.parse_args()
 
     caption = a.caption
     if a.caption_file:
         caption = Path(a.caption_file).read_text(encoding="utf-8").strip()
     caption = (caption or "").strip()
-
-    img = Path(a.image)
-    if not img.exists() or img.stat().st_size < 20000:
-        print(f"[post] image missing or too small: {a.image}", file=sys.stderr)
-        return 2
     if not caption:
-        print("[post] empty caption, refusing to publish", file=sys.stderr)
+        print("[post] empty caption/message, refusing to publish", file=sys.stderr)
+        return 2
+    media = a.image or a.video
+    if media and (not Path(media).exists() or Path(media).stat().st_size < 20000):
+        print(f"[post] media missing or too small: {media}", file=sys.stderr)
         return 2
 
     paused = is_paused()
     if paused:
-        print(f"[post] PAUSED ({paused}) — not publishing. Image kept: {img}")
+        print(f"[post] PAUSED ({paused}) — not publishing.")
         return 3
 
+    what = "image" if a.image else "video" if a.video else "text"
     if a.dry_run:
-        print(f"[post] DRY-RUN -> page {a.page_id}, image {img} "
-              f"({img.stat().st_size} bytes), caption {len(caption)} chars")
+        print(f"[post] DRY-RUN -> page {a.page_id}, {what} {media or ''}, "
+              f"{len(caption)} chars")
         print("----- caption -----")
         print(caption)
         return 0
@@ -107,16 +147,27 @@ def main():
               file=sys.stderr)
         return 2
 
-    url = f"https://graph.facebook.com/{a.api_version}/{a.page_id}/photos"
-    body, boundary = encode_multipart(
-        {"message": caption, "access_token": a.token, "published": "true"}, img)
-    req = Request(url, data=body, method="POST",
-                  headers={"Content-Type":
-                           f"multipart/form-data; boundary={boundary}"})
+    base = f"https://graph.facebook.com/{a.api_version}"
     try:
-        with urlopen(req, timeout=60) as resp:
-            out = resp.read().decode("utf-8", "replace")
-        print(f"[post] OK -> {out}")
+        if a.text:
+            out = graph(f"{base}/{a.page_id}/feed", {
+                "message": caption, "access_token": a.token,
+                "published": "false" if a.draft else "true"})
+        elif a.video:
+            try:
+                out = post_reel(base, a.page_id, a.token, a.video, caption, a.draft)
+            except (HTTPError, RuntimeError, KeyError) as e:
+                msg = e.read().decode("utf-8", "replace") if isinstance(e, HTTPError) else e
+                print(f"[post] reel failed ({msg}); falling back to /videos",
+                      file=sys.stderr)
+                out = post_video(base, a.page_id, a.token, a.video, caption, a.draft)
+        else:
+            body, boundary = encode_multipart(
+                {"message": caption, "access_token": a.token,
+                 "published": "false" if a.draft else "true"}, a.image)
+            out = graph(f"{base}/{a.page_id}/photos", data=body, headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}"})
+        print(f"[post] OK ({what}{', draft' if a.draft else ''}) -> {out}")
         return 0
     except HTTPError as e:
         print(f"[post] HTTP {e.code}: {e.read().decode('utf-8', 'replace')}",

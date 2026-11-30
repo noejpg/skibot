@@ -17,3 +17,7 @@ queue/state.json
 samples/*.png
 samples/*.html
 samples/_*.png
+
+# Prepared background clips (re-create with fetch_videos.py)
+assets/videos/
+queue_text/state.json

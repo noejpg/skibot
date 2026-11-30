@@ -1,17 +1,14 @@
 {
-  "layout": "ranking",
-  "background": "assets/backgrounds/p1036.jpg",
-  "tag": "Longest runs",
-  "title": "One run, forever",
-  "subtitle": "The Alps' longest descents — thighs of steel required.",
-  "col_left": "Run",
-  "col_right": "Length",
-  "rows": [
-    { "name": "Vallée Blanche · Chamonix", "stat": "20", "unit": "km" },
-    { "name": "Sarenne · Alpe d'Huez", "stat": "16", "unit": "km" },
-    { "name": "La Grave", "stat": "7", "unit": "km" }
+  "kind": "video",
+  "title": "🦵 THE LONGEST RUNS YOU CAN SKI",
+  "lines": [
+    "🇮🇹 Sella Ronda loop — ~40 km",
+    "🇨🇭🇮🇹 Klein Matterhorn → Valtournenche — ~25 km",
+    "🇫🇷 Vallée Blanche, Chamonix — ~20 km",
+    "🇫🇷 Sarenne, Alpe d'Huez — 16 km",
+    "🇨🇭 Inferno, Mürren — 14.9 km",
+    "🇨🇭 Parsenn → Küblis, Davos — 12 km"
   ],
-  "footer_left": "The french skier",
-  "footer_right": "",
-  "caption": "🦵 Some descents go on so long your legs give out before the lift does.\n\nThe Alps' longest runs:\n\n🥇 Vallée Blanche, Chamonix 🇫🇷 — ~20 km off-piste glacier\n🥈 Sarenne, Alpe d'Huez 🇫🇷 — 16 km (longest black in the Alps)\n🥉 La Grave 🇫🇷 — ~7 km of raw, ungroomed terrain\n\nCould you make it to the bottom in one go? 👇\n\n👉 Follow for a daily ski report.\n\n#skiing #chamonix #valleeblanche #offpiste #alps #wintersports #skitok #powder"
+  "note": "Your thighs will remember. Mine still do.",
+  "caption": "25 km in one go, from Switzerland to Italy 🇨🇭➡️🇮🇹\n\nSarenne at Alpe d'Huez is the longest black run in the world at 16 km. The Vallée Blanche is a glacier, no piste, bring a guide.\n\nLongest run you've done non-stop? 👇\n\n👉 Follow for a ski post every day.\n\n#skiing #ski #alps #skiseason #winter #sarenne #valleeblanche #sellaronda"
 }

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Publish the next queued skibot post — deterministic, no network brain.
 
-Picks the next item from queue/, stamps today's date, renders it (render.py)
-and publishes it (post_facebook.py). Posts cycle through the queue in order.
-Run daily via cron / run_daily.sh. Honors the PAUSED kill switch.
+Two daily streams, each with its own queue and counter:
+  --kind video  queue/       -> raw text over winter footage, posted as a Reel
+  --kind text   queue_text/  -> text-only Facebook post
+
+Items cycle in filename order. An item with "expires": "YYYY-MM-DD" is skipped
+after that date (use it for topical posts). Honors the PAUSED kill switch.
 """
 import argparse
 import json
@@ -14,9 +17,8 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-QUEUE = ROOT / "queue"
 OUT = ROOT / "out"
-STATE = QUEUE / "state.json"
+QUEUES = {"video": ROOT / "queue", "text": ROOT / "queue_text"}
 
 
 def load_dotenv(path=ROOT / ".env"):
@@ -36,14 +38,29 @@ def paused():
     return None
 
 
-def queue_items():
-    return sorted(p for p in QUEUE.glob("*.json") if p.name != "state.json")
+def live_items(qdir):
+    today = date.today().isoformat()
+    items = []
+    for p in sorted(qdir.glob("*.json")):
+        if p.name == "state.json":
+            continue
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if d.get("expires") and d["expires"] < today:
+            continue
+        items.append((p, d))
+    return items
+
+
+def clips():
+    return sorted((ROOT / "assets" / "videos").glob("*.mp4"))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true",
-                    help="render the next post but do not publish")
+    ap.add_argument("--kind", choices=QUEUES, default="video")
+    ap.add_argument("--dry-run", action="store_true", help="render, don't post")
+    ap.add_argument("--draft", action="store_true",
+                    help="upload unpublished (pipeline test), keep counter")
     a = ap.parse_args()
     load_dotenv()
 
@@ -52,60 +69,56 @@ def main():
         print(f"[publish] PAUSED ({p}) — nothing to do.")
         return 0
 
-    items = queue_items()
+    qdir = QUEUES[a.kind]
+    state_f = qdir / "state.json"
+    items = live_items(qdir)
     if not items:
-        print("[publish] queue/ is empty — refill it (nothing posted).",
-              file=sys.stderr)
+        print(f"[publish] {qdir.name}/ is empty — refill it.", file=sys.stderr)
         return 2
-
     state = {}
-    if STATE.exists():
+    if state_f.exists():
         try:
-            state = json.loads(STATE.read_text(encoding="utf-8"))
+            state = json.loads(state_f.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             state = {}
     counter = int(state.get("next", 0))
-    idx = counter % len(items)
-    item = items[idx]
-
-    data = json.loads(item.read_text(encoding="utf-8"))
-    caption = (data.pop("caption", "") or "").strip()
-    data["date_label"] = date.today().strftime("%a %d %b")
-
-    active = ROOT / "assets" / "backgrounds" / "active.txt"
-    if active.exists():
-        names = [n.strip() for n in active.read_text(encoding="utf-8").splitlines()
-                 if n.strip() and not n.startswith("#")]
-        if names:
-            data["background"] = f"assets/backgrounds/{names[counter % len(names)]}"
-
-    if not caption or not data.get("rows"):
-        print(f"[publish] queue item {item.name} incomplete — skipping.",
-              file=sys.stderr)
-        return 2
+    path, data = items[counter % len(items)]
+    print(f"[publish] {a.kind} #{counter} -> {path.name}")
 
     OUT.mkdir(exist_ok=True)
-    tj = OUT / "today.json"
-    tj.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
-    tc = OUT / "today_caption.txt"
-    tc.write_text(caption, "utf-8")
-    png = OUT / "today.png"
+    cap = OUT / f"today_{a.kind}.txt"
+    cmd = [sys.executable, str(ROOT / "post_facebook.py"), "--caption-file", str(cap)]
 
-    print(f"[publish] #{counter} ({idx + 1}/{len(items)}) -> {item.name}")
-    r = subprocess.run([sys.executable, str(ROOT / "render.py"),
-                        "--data", str(tj), "--out", str(png)])
-    if r.returncode != 0 or not png.exists() or png.stat().st_size < 100_000:
-        print("[publish] render failed — not posting.", file=sys.stderr)
-        return 1
+    if a.kind == "text":
+        cap.write_text(data["message"].strip(), "utf-8")
+        cmd.append("--text")
+    else:
+        cs = clips()
+        if not cs:
+            print("[publish] no clips in assets/videos — run fetch_videos.py",
+                  file=sys.stderr)
+            return 2
+        clip = cs[counter % len(cs)]
+        cap.write_text(data["caption"].strip(), "utf-8")
+        tj = OUT / "today_video.json"
+        tj.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
+        mp4 = OUT / "today.mp4"
+        r = subprocess.run([sys.executable, str(ROOT / "render_video.py"),
+                            "--data", str(tj), "--clip", str(clip),
+                            "--out", str(mp4)])
+        if r.returncode != 0 or not mp4.exists() or mp4.stat().st_size < 200_000:
+            print("[publish] render failed — not posting.", file=sys.stderr)
+            return 1
+        cmd += ["--video", str(mp4)]
 
-    cmd = [sys.executable, str(ROOT / "post_facebook.py"),
-           "--image", str(png), "--caption-file", str(tc)]
     if a.dry_run:
         cmd.append("--dry-run")
+    if a.draft:
+        cmd.append("--draft")
     r = subprocess.run(cmd)
-    if r.returncode == 0 and not a.dry_run:
+    if r.returncode == 0 and not a.dry_run and not a.draft:
         state["next"] = counter + 1
-        STATE.write_text(json.dumps(state), "utf-8")
+        state_f.write_text(json.dumps(state), "utf-8")
     return r.returncode
 
 

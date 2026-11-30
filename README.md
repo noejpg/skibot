@@ -36,3 +36,17 @@ python3 post_facebook.py --image out.png --caption-file samples/sample_openings_
 
 ## Status
 - First post published 2026-11-29. Daily automation: in setup.
+
+## v2 — video + text (current)
+
+Two posts a day, both from pre-written queues, no AI call at runtime:
+
+| When (cron) | Stream | Queue | What |
+|---|---|---|---|
+| 08:00 | `run_daily.sh video` | `queue/*.json` | Reel: chill winter footage + raw white text list (`render_video.py`) |
+| 19:00 | `run_daily.sh text` | `queue_text/*.json` | Text-only post with a hook first line |
+
+- Background clips: `python3 fetch_videos.py` (Mixkit free licence) → `assets/videos/` (git-ignored).
+- Topical items can carry `"expires": "YYYY-MM-DD"`; they're skipped after that date.
+- Test without publishing: `python3 publish_next.py --kind video --draft` (uploads unpublished).
+- Pause: `touch PAUSED` · Resume: `rm PAUSED`.

@@ -1,19 +1,24 @@
 {
-  "layout": "ranking",
-  "background": "assets/backgrounds/p1036.jpg",
-  "tag": "Highest lifts",
-  "title": "Ski the sky",
-  "subtitle": "The Alps' highest lift-served summits — where the snow lasts longest.",
-  "col_left": "Resort",
-  "col_right": "Top lift",
-  "rows": [
-    { "name": "Zermatt", "stat": "3899", "unit": "m" },
-    { "name": "Cervinia", "stat": "3883", "unit": "m" },
-    { "name": "Les 2 Alpes", "stat": "3600", "unit": "m" },
-    { "name": "Saas-Fee", "stat": "3600", "unit": "m" },
-    { "name": "Val d'Isère", "stat": "3456", "unit": "m" }
+  "kind": "video",
+  "title": "🏔️ THE HIGHEST SKIING IN THE ALPS 🥶",
+  "lines": [
+    "🇨🇭 Zermatt — 3,899 m",
+    "🇮🇹 Cervinia — 3,883 m",
+    "🇫🇷 Les 2 Alpes — 3,600 m",
+    "🇨🇭 Saas-Fee — 3,600 m",
+    "🇫🇷 Tignes — 3,456 m",
+    "🇫🇷 Val d'Isère — 3,456 m",
+    "🇮🇹 Passo Stelvio — 3,450 m",
+    "🇦🇹 Pitztal — 3,440 m",
+    "🇦🇹 Sölden — 3,340 m",
+    "🇫🇷 Alpe d'Huez — 3,330 m",
+    "🇨🇭 Verbier — 3,330 m",
+    "🇨🇭 St. Moritz — 3,303 m",
+    "🇦🇹 Hintertux — 3,250 m",
+    "🇮🇹 Cortina — 3,243 m",
+    "🇫🇷 Val Thorens — 3,230 m",
+    "🇦🇹 Stubai — 3,210 m"
   ],
-  "footer_left": "The french skier",
-  "footer_right": "",
-  "caption": "🏔️ Want snow you can count on? Go HIGH.\n\nThe Alps' highest lift-served summits:\n\n🥇 Zermatt 🇨🇭 — 3,899 m\n🥈 Cervinia 🇮🇹 — 3,883 m\n🥉 Les 2 Alpes 🇫🇷 — 3,600 m\n4️⃣ Saas-Fee 🇨🇭 — 3,600 m\n5️⃣ Val d'Isère 🇫🇷 — 3,456 m\n\nHigher lifts mean more snow-sure runs, longer seasons and glacier skiing. Which summit are you dropping into first? 👇\n\n👉 Follow for a daily ski report.\n\n#skiing #alps #zermatt #skiseason #powder #glacier #wintersports #snowreport"
+  "note": "Top lift altitude. Bring a jacket.",
+  "caption": "Above 3,000 m the air is thin, the snow is cold and the views are unreal 🏔️\n\nZermatt wins it, and you can literally ski across the border into Italy from the top.\n\nHighest you've ever skied? Drop your number 👇\n\n👉 Follow for daily ski rankings.\n\n#skiing #ski #alps #skiseason #winter #zermatt #highaltitude"
 }
